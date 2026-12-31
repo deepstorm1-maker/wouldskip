@@ -81,9 +81,9 @@ def compare(plain, subset):
     else:
         verdict = "NO_OBSERVED_MISS"
     return {
-        "schema": 1,
+        "schema": 2,
         "verdict": verdict,
-        "missed": missed,
+        "missed": None if verdict == "INCOMPLETE" else missed,
         "changed": changed,
         "unexpected": extra,
         "problems": issues,
@@ -102,7 +102,7 @@ def measure(args, folder):
         raise ValueError(
             "first run 'wouldskip run' on the baseline, then change the project"
         )
-    write_last(folder, {"schema": 1, "verdict": "INCOMPLETE"}, "pair")
+    write_last(folder, {"schema": 2, "verdict": "INCOMPLETE", "missed": None}, "pair")
     with tempfile.TemporaryDirectory(prefix="wouldskip-pair-") as directory:
         tmp = Path(directory)
         uri = (folder / ".testmondata").as_uri() + "?mode=ro"
@@ -128,8 +128,14 @@ def measure(args, folder):
         print(
             f"  {title:7} {report['total']} tests  |  exit {report['pytest_exit']}  |  {report['wall_seconds']:.3f}s"
         )
+    if pair["missed"] is not None:
+        print(f"  Failing full-run IDs absent from subset: {len(pair['missed'])}")
+        if pair["missed"]:
+            print("  Independent defect count unknown.")
+        if plain["pytest_exit"] == 1 and subset["pytest_exit"] == 1:
+            print("  Both runs failed. They may expose different problems.")
     for item in (
-        pair["missed"] + pair["changed"] + pair["unexpected"] + pair["problems"]
+        (pair["missed"] or []) + pair["changed"] + pair["unexpected"] + pair["problems"]
     )[:8]:
         print("  Review  " + item)
     print(
