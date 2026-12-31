@@ -1,0 +1,74 @@
+{
+  "source": "packaging 26.4 sdist",
+  "fixture": "tests/metadata/everything.metadata",
+  "before": "1.0a2",
+  "after": "1.0a3",
+  "scope": "tests/test_metadata.py",
+  "cold": {
+    "schema": 1,
+    "verdict": "NO_OMISSIONS",
+    "cold": true,
+    "pytest_exit": 0,
+    "pytest_seconds": 2.091353,
+    "total": 348,
+    "selected": 348,
+    "omitted": 0,
+    "failures": 0,
+    "missed": [],
+    "omitted_phase_seconds": 0,
+    "problems": [],
+    "wouldskip": "0.1.0",
+    "pytest": "9.2.0",
+    "testmon": "2.4.2"
+  },
+  "pair": {
+    "schema": 1,
+    "verdict": "DIFFERENT_EVIDENCE",
+    "missed": [
+      "tests/test_metadata.py::TestRawMetadata::test_complete"
+    ],
+    "changed": [],
+    "unexpected": [],
+    "problems": [],
+    "full": {
+      "schema": 1,
+      "pytest_exit": 1,
+      "pytest_seconds": 1.505086,
+      "total": 348,
+      "failures": 1,
+      "problems": [],
+      "mode": "plain",
+      "wall_seconds": 1.781642
+    },
+    "subset": {
+      "schema": 1,
+      "pytest_exit": 0,
+      "pytest_seconds": 0.630538,
+      "total": 0,
+      "failures": 0,
+      "problems": [],
+      "mode": "subset",
+      "wall_seconds": 0.899668
+    },
+    "wall_difference_seconds": 0.881974
+  },
+  "audit": {
+    "schema": 1,
+    "verdict": "EMPTY_PLAN_MISSES_FAILURES",
+    "cold": false,
+    "pytest_exit": 1,
+    "pytest_seconds": 2.517182,
+    "total": 348,
+    "selected": 0,
+    "omitted": 348,
+    "failures": 1,
+    "missed": [
+      "tests/test_metadata.py::TestRawMetadata::test_complete"
+    ],
+    "omitted_phase_seconds": 0.658189,
+    "problems": [],
+    "wouldskip": "0.1.0",
+    "pytest": "9.2.0",
+    "testmon": "2.4.2"
+  }
+}
