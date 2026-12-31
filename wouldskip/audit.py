@@ -16,6 +16,7 @@ class Audit:
         self.items = {}
         self.problems = []
         self.ready = False
+        self.root = None
         self.explicitly_included = set()
 
     @pytest.hookimpl(tryfirst=True)
@@ -46,6 +47,7 @@ class Audit:
 
     @pytest.hookimpl(tryfirst=True)
     def pytest_sessionstart(self, session):
+        self.root = session.config.rootpath
         conf = getattr(session.config, "testmon_config", None)
         expected = {
             "audit": (False, True),
@@ -206,7 +208,7 @@ class Audit:
         else:
             verdict = "NO_OBSERVED_MISS"
         return {
-            "schema": 1,
+            "schema": 2,
             "verdict": verdict,
             "cold": cold,
             "pytest_exit": code,
@@ -215,7 +217,7 @@ class Audit:
             "selected": kept,
             "omitted": len(omitted),
             "failures": len(bad),
-            "missed": missed,
+            "missed": None if self.problems else missed,
             "omitted_phase_seconds": round(sum(r["seconds"] for r in omitted), 6),
             "problems": self.problems[:5],
             "tests": rows,
