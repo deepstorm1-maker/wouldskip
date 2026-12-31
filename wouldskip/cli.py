@@ -10,26 +10,35 @@ from importlib.metadata import version
 from pathlib import Path
 
 from . import __version__
+from .followup import followup, read_previous, scope_key, show_followup
 
 
 def show(result):
     print(f"\nWouldSkip   {result['verdict']}")
     if result["problems"]:
+        print(
+            "  Omitted failure count unavailable. Raw phase reports are in last.json."
+        )
         for reason in result["problems"]:
             print("  " + reason)
+        show_followup(result["followup"])
         return
     print(
         f"  Full run {result['total']}  |  would run {result['selected']}  |  would omit {result['omitted']}"
     )
+    outside = len(result["missed"])
     print(
-        f"  Failures {result['failures']}  |  outside the plan {len(result['missed'])}"
+        f"  CURRENT plan | failing test IDs in plan {result['in_plan_failures']} | outside {outside}"
     )
+    if outside:
+        print("  Only the full suite ran. Independent defect count unknown.")
     for node in result["missed"][:10]:
-        print(f"  MISS  {node}")
+        print(f"  OUTSIDE  {node}")
     print(
         f"  Pytest {result['pytest_seconds']:.3f}s  |  omitted test phases {result['omitted_phase_seconds']:.3f}s"
     )
     print("  Phase durations include fixtures. Actual wall time saved is unknown.")
+    show_followup(result["followup"])
     if result["cold"]:
         print("  First run. Keep the state directory and repeat after an edit.")
 
@@ -50,8 +59,13 @@ def run(args, folder):
     database = folder / ".testmondata"
     cold = not database.exists()
     plugin = Audit()
+    cwd = Path.cwd()
+    addopts = os.getenv("PYTEST_ADDOPTS", "")
+    baseline = read_previous(folder)
     stamp = datetime.now(UTC).isoformat()
-    write_last(folder, {"schema": 1, "verdict": "INCOMPLETE", "started": stamp})
+    write_last(
+        folder, {"schema": 2, "verdict": "INCOMPLETE", "started": stamp, "missed": None}
+    )
     previous = os.environ.get("TESTMON_DATAFILE")
     os.environ["TESTMON_DATAFILE"] = str(database)
     try:
@@ -67,11 +81,17 @@ def run(args, folder):
     result.update(
         started=stamp, wouldskip=__version__, pytest=pytest.__version__, testmon="2.4.2"
     )
+    result["scope_key"] = scope_key(args, plugin.root, cwd, addopts)
+    count = None if result["missed"] is None else len(result["missed"])
+    result["in_plan_failures"] = None if count is None else result["failures"] - count
+    result["followup"] = followup(baseline, result)
     write_last(folder, result)
     summary = {
-        k: v for k, v in result.items() if k not in ("tests", "problems", "missed")
+        k: v
+        for k, v in result.items()
+        if k not in ("tests", "problems", "missed", "scope_key", "followup")
     }
-    summary["missed_count"] = len(result["missed"])
+    summary["missed_count"] = count
     with (folder / "history.jsonl").open("a", encoding="utf-8") as file:
         file.write(json.dumps(summary, allow_nan=False) + "\n")
     show(result)
@@ -84,11 +104,14 @@ def history(folder):
         json.loads(line)
         for line in (folder / "history.jsonl").read_text(encoding="utf-8").splitlines()
     ]
-    print("UTC start             Full    Plan  Missed   Verdict")
+    print("UTC start             Full    Plan  Outside   Verdict")
     for row in records[-20:]:
+        # v1 saved raw counts even for ambiguous fixture failures.
+        n = None if row["verdict"] == "INCOMPLETE" else row.get("missed_count")
         print(
-            f"{row['started'][:19]} {row['total']:6} {row['selected']:7} {row['missed_count']:7}   {row['verdict']}"
+            f"{row['started'][:19]} {row['total']:6} {row['selected']:7} {str(n) if n is not None else '?':>8}   {row['verdict']}"
         )
+    print("Outside counts failing test IDs. ? means unavailable.")
     print("Last 20 runs at most. Incomplete runs cannot support a comparison.")
     return 0
 
