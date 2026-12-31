@@ -1,0 +1,293 @@
+{
+  "subject": "more-itertools v10.5.0 (two upstream test files plus local exercises)",
+  "revision": "4998a257373f36e91edef7324572ed8df10f39d1",
+  "environment": {
+    "python": "3.12.16",
+    "pytest": "9.2.0",
+    "pytest_testmon": "2.4.2",
+    "coverage": "7.18.1"
+  },
+  "cli_source_sha256": {
+    "__init__.py": "8b80fc4587cbf8065160630f91b8ff26757862d3454ac07116a13dc9035aa0e3",
+    "__main__.py": "935a1c1166b0c1ea35a82256345000bf2c73ded718d77773bc27a71ecce28f7d",
+    "audit.py": "6a06c5175c69e6fdbe761a2d3c3265bdaae9ef8f83a7df8800d3baebaad49207",
+    "cli.py": "3b1c0dddc0e539a778a086239cbd71407466edb04e3723397a8527e291dd6379",
+    "measure.py": "7fd4744d8cc83ee1d5ddec5182a2b2faf155d4023839336721b0f4602d56c63d"
+  },
+  "commands": {
+    "plain": "python -m pytest -q",
+    "real": "python -m pytest --testmon -q",
+    "audit": "python -m wouldskip run -q"
+  },
+  "changes": [
+    "Add a regression reading JSON scores [18, 80, 79] for A, B and C. Expect min A and max B.",
+    "Apply a local #1215 range handling fix in iter_index.",
+    "Change only JSON from [18, 80, 79] to [18, 80, 80]. The expected first maximum is still B.",
+    "Apply a partial #1005 fix in minmax. Add the extended regression that detects repeated key evaluation.",
+    "Replace the partial solution with the accepted local #1005 implementation."
+  ],
+  "method": [
+    "Plain pytest provides independent full outcomes. Each --testmon run starts from a SQLite backup of the preceding full audit, except the cold run with no database.",
+    "The same local pytest hook captures started node IDs. Stage 0 uses the original successful --testmon run. The release replay used the previous plain pytest references and the original cold Testmon result for the same inputs.",
+    "Wall seconds include startup, pytest and reporting but exclude cloning and analysis. One serial invocation per snapshot and mode. Shared host. No inferred savings.",
+    "Node set digest is SHA-256 over sorted UTF-8 IDs joined by LF without a trailing newline; order is ignored."
+  ],
+  "stages": [
+    {
+      "stage": "0-cold",
+      "full": 665,
+      "reported_plan": 665,
+      "observed_testmon": 665,
+      "full_skipped": 1,
+      "subtests": 2332,
+      "testmon_skipped": 1,
+      "verdict": "NO_OMISSIONS",
+      "failures": [],
+      "missed": [],
+      "checks": {
+        "plan_equals_testmon": true,
+        "complete_runs": true,
+        "full_failures_equal": true,
+        "full_skips_equal": true,
+        "selected_results_equal": true,
+        "missed_equals_observed": true,
+        "exit_matches_full": true,
+        "cli_complete": true
+      },
+      "rc": {
+        "plain": 0,
+        "real": 0,
+        "audit": 0
+      },
+      "wall_s": {
+        "plain": 5.105,
+        "real": 15.589,
+        "audit": 13.148
+      },
+      "cpu_s": {
+        "plain": 4.579,
+        "real": 14.955,
+        "audit": 12.566
+      },
+      "cli_pytest_s": 12.434881,
+      "omitted_phase_s": 0,
+      "node_set_sha256": {
+        "full": "47446a121287643f34afbb74a2d524b6263c56e4691752b124195a6bda7c4213",
+        "reported": "47446a121287643f34afbb74a2d524b6263c56e4691752b124195a6bda7c4213",
+        "observed": "47446a121287643f34afbb74a2d524b6263c56e4691752b124195a6bda7c4213"
+      }
+    },
+    {
+      "stage": "1-iter-index",
+      "full": 665,
+      "reported_plan": 9,
+      "observed_testmon": 9,
+      "full_skipped": 1,
+      "subtests": 2332,
+      "testmon_skipped": 0,
+      "verdict": "NO_OBSERVED_MISS",
+      "failures": [],
+      "missed": [],
+      "checks": {
+        "plan_equals_testmon": true,
+        "complete_runs": true,
+        "full_failures_equal": true,
+        "full_skips_equal": true,
+        "selected_results_equal": true,
+        "missed_equals_observed": true,
+        "exit_matches_full": true,
+        "cli_complete": true
+      },
+      "rc": {
+        "plain": 0,
+        "real": 0,
+        "audit": 0
+      },
+      "wall_s": {
+        "plain": 6.475,
+        "real": 3.354,
+        "audit": 12.873
+      },
+      "cpu_s": {
+        "plain": 5.905,
+        "real": 3.325,
+        "audit": 12.316
+      },
+      "cli_pytest_s": 12.102519,
+      "omitted_phase_s": 6.961647,
+      "node_set_sha256": {
+        "full": "47446a121287643f34afbb74a2d524b6263c56e4691752b124195a6bda7c4213",
+        "reported": "26e0011982fabc02189623005e19a72041813b694c66e4f846342f96aafe39c5",
+        "observed": "26e0011982fabc02189623005e19a72041813b694c66e4f846342f96aafe39c5"
+      },
+      "observed_ids": [
+        "tests/test_recipes.py::FactorTests::test_basic",
+        "tests/test_recipes.py::FactorTests::test_cross_check",
+        "tests/test_recipes.py::IterIndexTests::test_basic",
+        "tests/test_recipes.py::IterIndexTests::test_start",
+        "tests/test_recipes.py::IterIndexTests::test_stop",
+        "tests/test_recipes.py::SieveTests::test_basic",
+        "tests/test_recipes.py::SieveTests::test_prime_counts",
+        "tests/test_recipes.py::SieveTests::test_small_numbers",
+        "tests/test_recipes.py::TotientTests::test_basic"
+      ]
+    },
+    {
+      "stage": "2-tie-data",
+      "full": 665,
+      "reported_plan": 0,
+      "observed_testmon": 0,
+      "full_skipped": 1,
+      "subtests": 2332,
+      "testmon_skipped": 0,
+      "verdict": "EMPTY_PLAN_MISSES_FAILURES",
+      "failures": [
+        "tests/test_minmax_json.py::test_minmax_keeps_first_maximum"
+      ],
+      "missed": [
+        "tests/test_minmax_json.py::test_minmax_keeps_first_maximum"
+      ],
+      "checks": {
+        "plan_equals_testmon": true,
+        "complete_runs": true,
+        "full_failures_equal": true,
+        "full_skips_equal": true,
+        "selected_results_equal": true,
+        "missed_equals_observed": true,
+        "exit_matches_full": true,
+        "cli_complete": true
+      },
+      "rc": {
+        "plain": 1,
+        "real": 0,
+        "audit": 1
+      },
+      "wall_s": {
+        "plain": 5.586,
+        "real": 0.926,
+        "audit": 14.094
+      },
+      "cpu_s": {
+        "plain": 5.084,
+        "real": 0.914,
+        "audit": 13.563
+      },
+      "cli_pytest_s": 12.747272,
+      "omitted_phase_s": 8.972056,
+      "node_set_sha256": {
+        "full": "47446a121287643f34afbb74a2d524b6263c56e4691752b124195a6bda7c4213",
+        "reported": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "observed": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observed_ids": []
+    },
+    {
+      "stage": "3-partial",
+      "full": 666,
+      "reported_plan": 7,
+      "observed_testmon": 7,
+      "full_skipped": 1,
+      "subtests": 2332,
+      "testmon_skipped": 0,
+      "verdict": "NO_OBSERVED_MISS",
+      "failures": [
+        "tests/test_minmax_extended.py::test_minmax_extended"
+      ],
+      "missed": [],
+      "checks": {
+        "plan_equals_testmon": true,
+        "complete_runs": true,
+        "full_failures_equal": true,
+        "full_skips_equal": true,
+        "selected_results_equal": true,
+        "missed_equals_observed": true,
+        "exit_matches_full": true,
+        "cli_complete": true
+      },
+      "rc": {
+        "plain": 1,
+        "real": 1,
+        "audit": 1
+      },
+      "wall_s": {
+        "plain": 6.752,
+        "real": 2.515,
+        "audit": 13.607
+      },
+      "cpu_s": {
+        "plain": 6.267,
+        "real": 2.478,
+        "audit": 13.053
+      },
+      "cli_pytest_s": 12.762831,
+      "omitted_phase_s": 8.885464,
+      "node_set_sha256": {
+        "full": "8eb38914845b4c1fa9a1e54304279fac903d1a9de8333d597cc3ee681db932d7",
+        "reported": "232d68d1dd5dea0b74b5ee8b2620de1a09e03dde663382738e73016e53494815",
+        "observed": "232d68d1dd5dea0b74b5ee8b2620de1a09e03dde663382738e73016e53494815"
+      },
+      "observed_ids": [
+        "tests/test_minmax_extended.py::test_minmax_extended",
+        "tests/test_minmax_json.py::test_minmax_keeps_first_maximum",
+        "tests/test_more.py::MinMaxTests::test_basic",
+        "tests/test_more.py::MinMaxTests::test_default",
+        "tests/test_more.py::MinMaxTests::test_iterables",
+        "tests/test_more.py::MinMaxTests::test_key",
+        "tests/test_more.py::MinMaxTests::test_unpacked"
+      ]
+    },
+    {
+      "stage": "4-fixed",
+      "full": 666,
+      "reported_plan": 7,
+      "observed_testmon": 7,
+      "full_skipped": 1,
+      "subtests": 2332,
+      "testmon_skipped": 0,
+      "verdict": "NO_OBSERVED_MISS",
+      "failures": [],
+      "missed": [],
+      "checks": {
+        "plan_equals_testmon": true,
+        "complete_runs": true,
+        "full_failures_equal": true,
+        "full_skips_equal": true,
+        "selected_results_equal": true,
+        "missed_equals_observed": true,
+        "exit_matches_full": true,
+        "cli_complete": true
+      },
+      "rc": {
+        "plain": 0,
+        "real": 0,
+        "audit": 0
+      },
+      "wall_s": {
+        "plain": 7.218,
+        "real": 2.664,
+        "audit": 13.873
+      },
+      "cpu_s": {
+        "plain": 6.672,
+        "real": 2.604,
+        "audit": 13.285
+      },
+      "cli_pytest_s": 12.709724,
+      "omitted_phase_s": 8.467672,
+      "node_set_sha256": {
+        "full": "8eb38914845b4c1fa9a1e54304279fac903d1a9de8333d597cc3ee681db932d7",
+        "reported": "232d68d1dd5dea0b74b5ee8b2620de1a09e03dde663382738e73016e53494815",
+        "observed": "232d68d1dd5dea0b74b5ee8b2620de1a09e03dde663382738e73016e53494815"
+      },
+      "observed_ids": [
+        "tests/test_minmax_extended.py::test_minmax_extended",
+        "tests/test_minmax_json.py::test_minmax_keeps_first_maximum",
+        "tests/test_more.py::MinMaxTests::test_basic",
+        "tests/test_more.py::MinMaxTests::test_default",
+        "tests/test_more.py::MinMaxTests::test_iterables",
+        "tests/test_more.py::MinMaxTests::test_key",
+        "tests/test_more.py::MinMaxTests::test_unpacked"
+      ]
+    }
+  ]
+}
